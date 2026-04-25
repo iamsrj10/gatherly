@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Gatherly — Discover, create, and join events near you.">
+<meta name="theme-color" content="#7c5cfc">
+<meta property="og:title" content="Gatherly — Event & Meetup Platform">
+<meta property="og:description" content="Discover events that move you. Find tech meetups, concerts, study groups and more.">
+<title>Gatherly — Event & Meetup Platform</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="14" r="13" fill="url(#g1)"/>
+      <path d="M8 14a6 6 0 0112 0" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="14" cy="14" r="2.5" fill="white"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="28" y2="28">
+          <stop stop-color="#7c5cfc"/><stop offset="1" stop-color="#fc5c9c"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    Gatherly
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home');setActive(this)">Discover</button>
+    <button class="nav-link" onclick="showPage('events');setActive(this)">Events</button>
+    <button class="nav-link" onclick="showPage('create');setActive(this)">+ Create</button>
+    <button class="nav-link" onclick="showPage('profile');setActive(this)">Profile</button>
+    <button class="nav-link" onclick="showPage('admin');setActive(this)">Admin</button>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"></button>
+    <button class="btn btn-ghost btn-sm" onclick="openChat()">💬 Live Chat</button>
+    <button class="btn btn-primary btn-sm" onclick="showPage('create')">+ Create Event</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <h1>Discover Events<br>That <span class="grad-text">Move You</span></h1>
+    <p>Find tech meetups, concerts, study groups &amp; more — curated for your world. Join thousands of local communities.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showPage('events')">Explore Events</button>
+      <button class="btn btn-ghost" onclick="showPage('create')">Host an Event</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">2,847</div><div class="stat-label">Active Events</div></div>
+      <div class="stat-item"><div class="stat-num">48K+</div><div class="stat-label">Members</div></div>
+      <div class="stat-item"><div class="stat-num">120+</div><div class="stat-label">Cities</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="ai-section">
+      <div class="ai-badge">✦ AI Picks for You</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="font-size:1rem">Recommended based on your interests</h3>
+        <button class="btn btn-ghost btn-sm" onclick="getAIReco()"><span id="reco-icon">✦</span> Refresh</button>
+      </div>
+      <div id="ai-recommendations" class="events-grid ai-grid"></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">🔥 Trending Now</h2>
+    </div>
+  </div>
+  <div class="trending-section">
+    <div class="trending-scroll" id="trending-scroll"></div>
+  </div>
+  <div class="section">
+    <div class="section-header"><h2 class="section-title">Browse by Category</h2></div>
+    <div class="categories-grid" id="categories-grid"></div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Recently Added</h2>
+      <span class="section-link" onclick="showPage('events')">View all →</span>
+    </div>
+    <div class="events-grid" id="home-events-grid"></div>
+  </div>
+</div>
+
+<!-- EVENTS -->
+<div class="page" id="page-events">
+  <div class="search-section">
+    <div class="search-bar">
+      <span style="color:var(--text2);padding:0 4px">🔍</span>
+      <input class="search-input" placeholder="Search events, topics, locations..." id="search-input" oninput="filterEvents()">
+      <button class="btn btn-primary btn-sm" onclick="filterEvents()">Search</button>
+    </div>
+    <div class="filter-chips" id="filter-chips"></div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">All Events <span style="color:var(--text2);font-size:0.8em" id="event-count"></span></h2>
+      <select class="form-select" style="width:auto;padding:6px 10px;font-size:12px" onchange="sortEvents(this.value)">
+        <option value="date">Sort: Date</option>
+        <option value="popular">Sort: Popular</option>
+        <option value="name">Sort: Name</option>
+      </select>
+    </div>
+    <div class="events-grid" id="events-grid"></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <div class="event-detail" id="event-detail-content"></div>
+</div>
+
+<!-- CREATE -->
+<div class="page" id="page-create">
+  <div class="create-page">
+    <div style="margin-bottom:2rem">
+      <h1 style="font-size:2rem;margin-bottom:6px">Create an Event</h1>
+      <p style="color:var(--text2)">Share your event with the community</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Title *</label>
+      <input class="form-input" placeholder="Give your event a catchy name" id="new-title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category *</label>
+      <div class="category-selector" id="cat-selector"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea class="form-textarea" placeholder="Tell people what to expect..." id="new-desc" rows="4"></textarea>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input class="form-input" type="date" id="new-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time *</label>
+        <input class="form-input" type="time" id="new-time">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location *</label>
+      <input class="form-input" placeholder="e.g. IIT Madras, Chennai" id="new-location">
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Max Attendees</label>
+        <input class="form-input" type="number" id="new-capacity" value="50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ticket Price (₹)</label>
+        <input class="form-input" type="number" id="new-price" value="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Emoji</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="emoji-picker"></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:2rem">
+      <button class="btn btn-primary" onclick="createEvent()" style="flex:1">Publish Event</button>
+      <button class="btn btn-ghost" onclick="showPage('events')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="profile-page">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">😊</div>
+      <div style="flex:1">
+        <h2 id="profile-name">Alex Rivera</h2>
+        <p class="profile-bio" id="profile-bio">Full-stack developer | Event organizer | Coffee enthusiast ☕</p>
+        <div class="profile-interests" id="profile-interests"></div>
+        <div class="profile-stats">
+          <div class="profile-stat"><div class="profile-stat-num" id="hosted-count">3</div><div class="profile-stat-label">Hosted</div></div>
+          <div class="profile-stat"><div class="profile-stat-num" id="attended-count">12</div><div class="profile-stat-label">Attended</div></div>
+          <div class="profile-stat"><div class="profile-stat-num" id="saved-count">0</div><div class="profile-stat-label">Saved</div></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="editProfile()">Edit Profile</button>
+    </div>
+    <div class="section-header" style="margin-bottom:1rem"><h2 class="section-title">Saved Events</h2></div>
+    <div class="events-grid" id="saved-events-grid"></div>
+    <div class="divider"></div>
+    <div class="section-header" style="margin-bottom:1rem;margin-top:1.5rem"><h2 class="section-title">My Events</h2></div>
+    <div class="events-grid" id="my-events-grid"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="admin-page">
+    <div style="margin-bottom:2rem">
+      <h1 style="font-size:2rem;margin-bottom:4px">Admin Dashboard</h1>
+      <p style="color:var(--text2)">Platform overview and management</p>
+    </div>
+    <div class="admin-stats" id="admin-stats-grid"></div>
+    <div class="admin-table">
+      <div class="admin-table-header">
+        <h3 style="font-size:1rem">Recent Events</h3>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('📊','Exporting CSV...')">Export CSV</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Attendees</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="admin-events-table"></tbody></table>
+      </div>
+    </div>
+    <div class="admin-table">
+      <div class="admin-table-header">
+        <h3 style="font-size:1rem">Users</h3>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('✉','Invite sent!')">Invite User</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>User</th><th>Joined</th><th>Events</th><th>Role</th><th>Status</th></tr></thead>
+        <tbody id="admin-users-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" onclick="showPage('home');setBnavActive(this)"><span class="bnav-icon">🏠</span><span class="bnav-label">Home</span></button>
+  <button class="bnav-item" onclick="showPage('events');setBnavActive(this)"><span class="bnav-icon">🗓</span><span class="bnav-label">Events</span></button>
+  <button class="bnav-item" onclick="showPage('create');setBnavActive(this)"><span class="bnav-icon">➕</span><span class="bnav-label">Create</span></button>
+  <button class="bnav-item" onclick="showPage('profile');setBnavActive(this)"><span class="bnav-icon">👤</span><span class="bnav-label">Profile</span></button>
+  <button class="bnav-item" onclick="openChat()"><span class="bnav-icon">💬</span><span class="bnav-label">Chat</span></button>
+</nav>
+
+<!-- CHAT DRAWER -->
+<div class="chat-drawer" id="chat-drawer">
+  <div class="chat-header">
+    <div>
+      <div style="font-weight:600;font-size:14px">Live Chat</div>
+      <div style="font-size:11px;color:var(--green)" class="pulse">● 24 online</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="closeChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" placeholder="Say something..." id="chat-input" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="btn btn-primary btn-sm btn-icon" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
